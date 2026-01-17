@@ -13,27 +13,39 @@
       "transmit": true
     },
     {
-      "name": "adc_channel_0",
-      "displayName": "ADC Channel 0",
+      "name": "Battery_Voltage",
+      "displayName": "Battery Voltage",
       "log": true,
       "transmit": true
     },
     {
-      "name": "adc_channel_1",
-      "displayName": "ADC Channel 1",
+      "name": "Throttle_Position",
+      "displayName": "TPS",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Rear_Left_Encoder",
+      "displayName": "RL Encoder",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Rear_Right_Encoder",
+      "displayName": "RR Encoder",
       "log": true,
       "transmit": true
     },
     {
       
-      "name": "adc_channel_2",
-      "displayName": "ADC Channel 2",
+      "name": "Front_Left_Encoder",
+      "displayName": "FL Encoder",
       "log": true,
       "transmit": true
     },
     {
-      "name": "adc_channel_3",
-      "displayName": "ADC Channel 3",
+      "name": "Front_Right_Encoder",
+      "displayName": "FR Encoder",
       "log": true,
       "transmit": true
     },
@@ -50,74 +62,74 @@
       "transmit": true
     },
     {
-      "name": "adc_channel_6",
-      "displayName": "ADC Channel 6",
+      "name": "Front_Brake_Pressure",
+      "displayName": "Front Brake Pressure",
       "log": true,
       "transmit": true
     },
     {
-      "name": "adc_channel_7",
-      "displayName": "ADC Channel 7",
+      "name": "Rear_Brake_Pressure",
+      "displayName": "Rear Brake Pressure",
       "log": true,
       "transmit": true
     },
     {
       "name": "cg_imu_accel_x",
-      "displayName": "CG Accel X",
+      "displayName": "CG Acceleration X",
       "log": true,
       "transmit": true
     },
     {
       "name": "cg_imu_accel_y",
-      "displayName": "CG Accel Y",
+      "displayName": "CG Acceleration Y",
       "log": true,
       "transmit": true
     },
     {
       "name": "cg_imu_accel_z",
-      "displayName": "CG Accel Z",
+      "displayName": "CG Acceleration Z",
       "log": true,
       "transmit": true
     },
     {
       "name": "cg_imu_gyro_x",
-      "displayName": "CG Gyro X",
+      "displayName": "CG Gyroscope X",
       "log": true,
       "transmit": true
     },
     {
       "name": "cg_imu_gyro_y",
-      "displayName": "CG Gyro Y",
+      "displayName": "CG Gyroscope Y",
       "log": true,
       "transmit": true
     },
     {
       "name": "cg_imu_gyro_z",
-      "displayName": "CG Gyro Z",
+      "displayName": "CG Gyroscope Z",
       "log": true,
       "transmit": true
     },
     {
       "name": "cg_imu_rot_i",
-      "displayName": "CG Rot I",
+      "displayName": "CG Rotation Vector I",
       "log": true,
       "transmit": true
     },
     {
       "name": "cg_imu_rot_j",
-      "displayName": "CG Rot J",
+      "displayName": "CG Rotation Vector J",
       "log": true,
       "transmit": true
     },
     {
       "name": "cg_imu_rot_k",
-      "displayName": "CG Rot K",
+      "displayName": "CG Rotation Vector K",
       "log": true,
       "transmit": true
     },
     {
       "name": "cg_imu_rot_r",
-      "displayName": "CG Rot R",
+      "displayName": "CG Rotation Vector R",
       "log": true,
       "transmit": true
     },
@@ -180,6 +192,348 @@
       "displayName": "Current Sense 10",
       "log": true,
       "transmit": true
+    },
+    {
+      "name": "Aero_Pressure_Channel_0",
+      "displayName": "Aero Pressure Channel 0",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Aero_Pressure_Channel_1",
+      "displayName": "Aero Pressure Channel 1",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Aero_Pressure_Channel_2",
+      "displayName": "Aero Pressure Channel 2",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Aero_Pressure_Channel_3",
+      "displayName": "Aero Pressure Channel 3",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Aero_Pressure_Channel_4",
+      "displayName": "Aero Pressure Channel 4",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Aero_Pressure_Channel_5",
+      "displayName": "Aero Pressure Channel 5",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Aero_Pressure_Channel_6",
+      "displayName": "Aero Pressure Channel 6",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Aero_Pressure_Channel_7",
+      "displayName": "Aero Pressure Channel 7",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Aero_Pressure_Channel_8",
+      "displayName": "Aero Pressure Channel 8",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Aero_Pressure_Channel_9",
+      "displayName": "Aero Pressure Channel 9",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Aero_Pressure_Channel_10",
+      "displayName": "Aero Pressure Channel 10",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Aero_Pressure_Channel_11",
+      "displayName": "Aero Pressure Channel 11",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Aero_Pressure_Channel_12",
+      "displayName": "Aero Pressure Channel 12",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Aero_Pressure_Channel_13",
+      "displayName": "Aero Pressure Channel 13",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Aero_Pressure_Channel_14",
+      "displayName": "Aero Pressure Channel 14",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Aero_Pressure_Channel_15",
+      "displayName": "Aero Pressure Channel 15",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Aero_Pressure_Channel_16",
+      "displayName": "Aero Pressure Channel 16",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Front_IR_Temp_Channel_1",
+      "displayName": "Front IR Temperature Channel 1",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Front_IR_Temp_Channel_2",
+      "displayName": "Front IR Temperature Channel 2",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Front_IR_Temp_Channel_3",
+      "displayName": "Front IR Temperature Channel 3",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Front_IR_Temp_Channel_4",
+      "displayName": "Front IR Temperature Channel 4",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Front_IR_Temp_Channel_5",
+      "displayName": "Front IR Temperature Channel 5",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Front_IR_Temp_Channel_6",
+      "displayName": "Front IR Temperature Channel 6",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Front_IR_Temp_Channel_7",
+      "displayName": "Front IR Temperature Channel 7",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Front_IR_Temp_Channel_8",
+      "displayName": "Front IR Temperature Channel 8",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Front_IR_Temp_Channel_9",
+      "displayName": "Front IR Temperature Channel 9",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Front_IR_Temp_Channel_10",
+      "displayName": "Front IR Temperature Channel 10",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Front_IR_Temp_Channel_11",
+      "displayName": "Front IR Temperature Channel 11",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Front_IR_Temp_Channel_12",
+      "displayName": "Front IR Temperature Channel 12",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Front_IR_Temp_Channel_13",
+      "displayName": "Front IR Temperature Channel 13",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Front_IR_Temp_Channel_14",
+      "displayName": "Front IR Temperature Channel 14",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Front_IR_Temp_Channel_15",
+      "displayName": "Front IR Temperature Channel 15",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Front_IR_Temp_Channel_16",
+      "displayName": "Front IR Temperature Channel 16",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Front_IR_Sensor_Temp",
+      "displayName": "Front IR Sensor Temperature",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Rear_IR_Temp_Channel_1",
+      "displayName": "Rear IR Temperature Channel 1",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Rear_IR_Temp_Channel_2",
+      "displayName": "Rear IR Temperature Channel 2",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Rear_IR_Temp_Channel_3",
+      "displayName": "Rear IR Temperature Channel 3",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Rear_IR_Temp_Channel_4",
+      "displayName": "Rear IR Temperature Channel 4",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Rear_IR_Temp_Channel_5",
+      "displayName": "Rear IR Temperature Channel 5",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Rear_IR_Temp_Channel_6",
+      "displayName": "Rear IR Temperature Channel 6",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Rear_IR_Temp_Channel_7",
+      "displayName": "Rear IR Temperature Channel 7",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Rear_IR_Temp_Channel_8",
+      "displayName": "Rear IR Temperature Channel 8",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Rear_IR_Temp_Channel_9",
+      "displayName": "Rear IR Temperature Channel 9",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Rear_IR_Temp_Channel_10",
+      "displayName": "Rear IR Temperature Channel 10",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Rear_IR_Temp_Channel_11",
+      "displayName": "Rear IR Temperature Channel 11",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Rear_IR_Temp_Channel_12",
+      "displayName": "Rear IR Temperature Channel 12",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Rear_IR_Temp_Channel_13",
+      "displayName": "Rear IR Temperature Channel 13",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Rear_IR_Temp_Channel_14",
+      "displayName": "Rear IR Temperature Channel 14",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Rear_IR_Temp_Channel_15",
+      "displayName": "Rear IR Temperature Channel 15",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Rear_IR_Temp_Channel_16",
+      "displayName": "Rear IR Temperature Channel 16",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Rear_IR_Sensor_Temp",
+      "displayName": "Rear IR Sensor Temperature",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Injection_Stage_1_Duty_Cycle",
+      "displayName": "Injection Stage 1 Duty Cycle",
+      "log": true,
+      "transmit": false
+    },
+    {
+      "name": "Manifold_Pressure",
+      "displayName": "MAP",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Gear_Selector_Position",
+      "displayName": "Gear",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Accel_Pedal_Pos",
+      "displayName": "APPS",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Air_Temperature",
+      "displayName": "Intake Air Temperature",
+      "log": true,
+      "transmit": true
+    },
+    {
+      "name": "Generic_Output_1_20_States",
+      "displayName": "Generic Output 1",
+      "log": true,
+      "transmit": false
     }
   ]
 }
