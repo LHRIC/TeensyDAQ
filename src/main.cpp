@@ -41,6 +41,12 @@ int32_t lat;
 int32_t lon;
 int32_t alt;
 
+// High-resolution local timing
+volatile uint32_t gpsEpochBase = 0;        // GPS epoch from last update
+volatile uint32_t gpsNanosBase = 0;        // GPS nanos from last update
+volatile uint32_t localMicrosBase = 0;     // Local micros() at last GPS update
+volatile bool gpsTimeValid = false;        // Whether GPS time is valid
+
 JsonDocument doc;
 
 Logger sdCard;
@@ -59,6 +65,32 @@ volatile int32_t unixEpoch;
 
 ChannelManager channelManager;
 
+// Helper function to get high-resolution timestamp
+void getHighResTimestamp(uint32_t &outEpoch, uint32_t &outMicros) {
+  if (!gpsTimeValid) {
+    // Fallback to millis if GPS not available
+    outEpoch = 0;
+    outMicros = millis() * 1000;
+    return;
+  }
+  
+  // Get current local time
+  uint32_t currentMicros = micros();
+  
+  // Calculate elapsed time since last GPS update
+  uint32_t elapsedMicros = currentMicros - localMicrosBase;
+  
+  // Calculate total microseconds
+  uint64_t totalMicros = (uint64_t)gpsNanosBase / 1000 + elapsedMicros;
+  
+  // Calculate seconds and remaining microseconds
+  uint32_t elapsedSeconds = totalMicros / 1000000;
+  uint32_t remainingMicros = totalMicros % 1000000;
+  
+  outEpoch = gpsEpochBase + elapsedSeconds;
+  outMicros = remainingMicros;
+}
+
 // Thread Co-routines
 void transmitCANData() {
   JsonDocument transmitDoc;
@@ -68,18 +100,6 @@ void transmitCANData() {
     std::vector<Channel *> radioTransmitChannels = channelManager.getRadioTransmitChannels();
 
     for (auto &curChannel : radioTransmitChannels) {
-      // std::string name = ">" + curChannel->getName() + ":";
-
-      // SERIAL_XBEE.print(name.c_str());
-      // SERIAL_XBEE.println(curChannel->getScaledValue());
-
-      // // Send raw data if enabled
-      // if (curChannel->isRawLoggingEnabled()) {
-      //   std::string rawName = ">" + curChannel->getName() + "_raw:";
-      //   SERIAL_XBEE.print(rawName.c_str());
-      //   SERIAL_XBEE.println(curChannel->getRawValue());
-      // }
-
       // Add to JSON document
       std::string name = curChannel->getName();
       double value = curChannel->getScaledValue();
@@ -105,6 +125,10 @@ void transmitCANData() {
     serializeJson(transmitDoc, SERIAL_XBEE);
     SERIAL_XBEE.println();
 
+    // Debug print
+    serializeJsonPretty(transmitDoc, SERIAL_USB);
+    SERIAL_USB.println();
+
     // Yield to next thread
     threads.yield();
   }
@@ -118,16 +142,19 @@ void writeSDCardData() {
       digitalWrite(LED_PIN, ledState);
       ledState = !ledState;
 
-      char output[1024] = {0};
-
+      char output[4096] = {0};
       serializeJson(doc, output);
 
+      // Get high-resolution timestamp
+      uint32_t logEpoch, logMicros;
+      getHighResTimestamp(logEpoch, logMicros);
+
       // Serialize data and send that bitch
-      SERIAL_USB.println("Writing SD Data");
-      sdCard.println(output, epoch, nanos / 1000);
+      // SERIAL_USB.println("Writing SD Data");
+      sdCard.println(output, logEpoch, logMicros);
     }
-    // Log CAN map to sdCard every 100ms.
-    threads.delay(100);
+    // Log CAN map every 1ms.
+    threads.delay(50);
   }
 }
 
@@ -194,6 +221,12 @@ void gpsPVTCallback(UBX_NAV_PVT_data_t *ubxDataStruct) {
   lat = ubxDataStruct->lat;
   lon = ubxDataStruct->lon;
   alt = ubxDataStruct->hMSL;
+
+  // Sync local timer with GPS time
+  gpsEpochBase = epoch;
+  gpsNanosBase = nanos;
+  localMicrosBase = micros();
+  gpsTimeValid = true;
 
   doc["lat"] = lat;
   doc["lon"] = lon;
@@ -342,12 +375,12 @@ void setup(void) {
   // threads.addThread(handleRXing);
   threads.addThread(transmitCANData);
 
-  // Allocate 4KB of stack memory for this thread.
+  // Allocate 16KB of stack memory for this thread.
   // Any less and you risk causing a stack overflow,
   // which will cause the Teensy to hard fault.
   //
   // Don't ask me how I know...
-  threads.addThread(writeSDCardData, 0, 4096);
+  threads.addThread(writeSDCardData, 0, 16384);
 
   digitalWrite(LED_PIN, LOW);
 }
