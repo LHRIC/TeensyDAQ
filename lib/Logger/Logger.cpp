@@ -97,3 +97,42 @@ uint8_t Logger::flushSector() {
 
   return 0;
 }
+
+/**
+ * @brief Write a raw CAN message to the log file
+ * @param timestamp_sec Unix timestamp in seconds
+ * @param timestamp_us Microsecond portion of timestamp
+ * @param can_id CAN message ID
+ * @param data Pointer to CAN message data buffer
+ * @param len Length of CAN data (0-8 bytes)
+ */
+void Logger::writeCANMessage(uint32_t timestamp_sec, uint32_t timestamp_us, uint32_t can_id, const uint8_t* data, uint8_t len) {
+  uint32_t ringBufferBytesUsed = ringBuffer.bytesUsed();
+  
+  // Estimate max line size: timestamp (20) + ID (10) + data (24) + spaces/newline = ~60 bytes
+  if ((ringBufferBytesUsed + activeFile.curPosition()) > (LOG_FILE_SIZE - 64)) {
+    // FILE IS FULL!!!
+    // TODO: DEAL WITH FULL FILE
+    return;
+  }
+  
+  // Flush sector if block device available
+  flushSector();
+  
+  // Format: <unix_timestamp>.<microseconds> <CAN_ID> <byte0> <byte1> ... <byteN>\n
+  ringBuffer.print(String(timestamp_sec, DEC));
+  ringBuffer.print(".");
+  ringBuffer.print(String(timestamp_us, DEC));
+  ringBuffer.print(" ");
+  ringBuffer.print(String(can_id, HEX));
+  
+  for (uint8_t i = 0; i < len && i < 8; i++) {
+    ringBuffer.print(" ");
+    if (data[i] < 0x10) {
+      ringBuffer.print("0");
+    }
+    ringBuffer.print(String(data[i], HEX));
+  }
+  
+  ringBuffer.println();
+}

@@ -21,6 +21,7 @@ class Logger {
         void startLogging();
         void stopLogging();
         void println(char* line, uint32_t sec, uint32_t us);
+        void writeCANMessage(uint32_t timestamp_sec, uint32_t timestamp_us, uint32_t can_id, const uint8_t* data, uint8_t len);
         void getFilename();
         void setFilename(char* name);
         uint8_t flushSector();

@@ -4,7 +4,6 @@
 #include <ctime>
 #include <stdint.h>
 
-#include <ArduinoJson.h>
 #include <EEPROM.h>
 #include <SparkFun_u-blox_GNSS_v3.h>
 
@@ -26,13 +25,23 @@
 #define DBC_FILEPATH "/LHRDB.json"
 #define SIGNAL_CONFIG_FILEPATH "/SignalConfig.json"
 
+#define CAN_MESSAGE_BUFFER_SIZE 256
+
+struct CANMessageBuffer {
+  uint32_t timestamp_sec;
+  uint32_t timestamp_us;
+  uint32_t can_id;
+  uint8_t data[8];
+  uint8_t len;
+};
+
 ThreadWrap(Serial, serialUsbThreadSafe)
 #define SERIAL_USB ThreadClone(serialUsbThreadSafe)
 
-    ThreadWrap(Serial1, serialXbeeThreadSafe)
+ThreadWrap(Serial1, serialXbeeThreadSafe)
 #define SERIAL_XBEE ThreadClone(serialXbeeThreadSafe)
 
-        FlexCAN_T4<CAN1, RX_SIZE_256, TX_SIZE_256> Can0;
+FlexCAN_T4<CAN1, RX_SIZE_256, TX_SIZE_256> Can0;
 
 SFE_UBLOX_GNSS gnssModule;
 uint32_t epoch;
@@ -40,8 +49,6 @@ uint32_t nanos;
 int32_t lat;
 int32_t lon;
 int32_t alt;
-
-JsonDocument doc;
 
 Logger sdCard;
 
@@ -59,52 +66,40 @@ volatile int32_t unixEpoch;
 
 ChannelManager channelManager;
 
+// Circular buffer for CAN messages
+CANMessageBuffer canMessageBuffer[CAN_MESSAGE_BUFFER_SIZE];
+volatile uint16_t canBufferWriteIndex = 0;
+volatile uint16_t canBufferReadIndex = 0;
+
 // Thread Co-routines
 void transmitCANData() {
-  JsonDocument transmitDoc;
-
+  uint16_t lastRadioReadIndex = 0;
+  
   while (1) {
-    // Get all transmitting channels
-    std::vector<Channel *> radioTransmitChannels = channelManager.getRadioTransmitChannels();
-
-    for (auto &curChannel : radioTransmitChannels) {
-      // std::string name = ">" + curChannel->getName() + ":";
-
-      // SERIAL_XBEE.print(name.c_str());
-      // SERIAL_XBEE.println(curChannel->getScaledValue());
-
-      // // Send raw data if enabled
-      // if (curChannel->isRawLoggingEnabled()) {
-      //   std::string rawName = ">" + curChannel->getName() + "_raw:";
-      //   SERIAL_XBEE.print(rawName.c_str());
-      //   SERIAL_XBEE.println(curChannel->getRawValue());
-      // }
-
-      // Add to JSON document
-      std::string name = curChannel->getName();
-      double value = curChannel->getScaledValue();
-      double rawValue = curChannel->getRawValue();
-
-      transmitDoc[name.c_str()] = value;
-
-      // Log raw data if enabled
-      if (curChannel->isRawLoggingEnabled()) {
-        std::string rawName = name + "_raw";
-        transmitDoc[rawName.c_str()] = rawValue;
+    // Transmit all CAN messages from buffer that haven't been sent yet
+    while (lastRadioReadIndex != canBufferWriteIndex) {
+      CANMessageBuffer& msg = canMessageBuffer[lastRadioReadIndex];
+      
+      // Format: <unix_timestamp>.<microseconds> <CAN_ID> <byte0> <byte1> ... <byteN>\n
+      SERIAL_XBEE.print(String(msg.timestamp_sec, DEC));
+      SERIAL_XBEE.print(".");
+      SERIAL_XBEE.print(String(msg.timestamp_us, DEC));
+      SERIAL_XBEE.print(" ");
+      SERIAL_XBEE.print(String(msg.can_id, HEX));
+      
+      for (uint8_t i = 0; i < msg.len && i < 8; i++) {
+        SERIAL_XBEE.print(" ");
+        if (msg.data[i] < 0x10) {
+          SERIAL_XBEE.print("0");
+        }
+        SERIAL_XBEE.print(String(msg.data[i], HEX));
       }
+      
+      SERIAL_XBEE.println();
+      
+      lastRadioReadIndex = (lastRadioReadIndex + 1) % CAN_MESSAGE_BUFFER_SIZE;
     }
-
-    // Add GPS data to JSON document
-    transmitDoc["lat"] = lat;
-    transmitDoc["lon"] = lon;
-    transmitDoc["alt"] = alt;
-    transmitDoc["epoch"] = epoch;
-    transmitDoc["nanos"] = nanos;
-
-    // Serialize and send the JSON document
-    serializeJson(transmitDoc, SERIAL_XBEE);
-    SERIAL_XBEE.println();
-
+    
     // Yield to next thread
     threads.yield();
   }
@@ -118,16 +113,16 @@ void writeSDCardData() {
       digitalWrite(LED_PIN, ledState);
       ledState = !ledState;
 
-      char output[1024] = {0};
+      // Write all available CAN messages from buffer
+      while (canBufferReadIndex != canBufferWriteIndex) {
+        CANMessageBuffer& msg = canMessageBuffer[canBufferReadIndex];
+        sdCard.writeCANMessage(msg.timestamp_sec, msg.timestamp_us, msg.can_id, msg.data, msg.len);
 
-      serializeJson(doc, output);
-
-      // Serialize data and send that bitch
-      SERIAL_USB.println("Writing SD Data");
-      sdCard.println(output, epoch, nanos / 1000);
+        canBufferReadIndex = (canBufferReadIndex + 1) % CAN_MESSAGE_BUFFER_SIZE;
+      }
     }
-    // Log CAN map to sdCard every 100ms.
-    threads.delay(100);
+    // Check buffer every 10ms
+    threads.delay(10);
   }
 }
 
@@ -194,35 +189,32 @@ void gpsPVTCallback(UBX_NAV_PVT_data_t *ubxDataStruct) {
   lat = ubxDataStruct->lat;
   lon = ubxDataStruct->lon;
   alt = ubxDataStruct->hMSL;
-
-  doc["lat"] = lat;
-  doc["lon"] = lon;
-  doc["alt"] = alt;
-  doc["epoch"] = epoch;
-  doc["nanos"] = nanos;
 }
 
 void onCANMessageCallback(const CAN_message_t &msg) {
-  // Process the CAN message
+  // Process the CAN message for channel manager (for radio transmit if needed)
   channelManager.processCANMessage(msg.id, msg.buf);
 
-  // Log signals in the message
+  // Buffer CAN message for logging if logging is active
   if (isLogging) {
-    std::vector<Channel *> channels = channelManager.getChannelsForId(msg.id);
-
-    for (auto &curChannel : channels) {
-      std::string name = curChannel->getName();
-      double value = curChannel->getScaledValue();
-      double rawValue = curChannel->getRawValue();
-  
-      doc[name.c_str()] = value;
-  
-      // Log raw data if enabled
-      if (curChannel->isRawLoggingEnabled()) {
-        std::string rawName = name + "_raw";
-        doc[rawName.c_str()] = rawValue;
-      }
+    uint16_t nextWriteIndex = (canBufferWriteIndex + 1) % CAN_MESSAGE_BUFFER_SIZE;
+    
+    // Check if buffer is full
+    if (nextWriteIndex == canBufferReadIndex) {
+      // Buffer overflow - skip this message
+      // TODO: Handle buffer overflow
+      return;
     }
+    
+    // Store message in buffer with timestamp
+    CANMessageBuffer& bufMsg = canMessageBuffer[canBufferWriteIndex];
+    bufMsg.timestamp_sec = epoch;
+    bufMsg.timestamp_us = nanos / 1000;
+    bufMsg.can_id = msg.id;
+    bufMsg.len = msg.len;
+    memcpy(bufMsg.data, msg.buf, msg.len);
+    
+    canBufferWriteIndex = nextWriteIndex;
   }
 }
 
